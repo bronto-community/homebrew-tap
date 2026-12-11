@@ -3,24 +3,23 @@ cask "bronto" do
   version "0.12.0"
 
   on_macos do
-    on_intel do
-      sha256 "ec30e8ca944630e67e0edd3b4b660f3fd8dea074348fe200d733636df5aa25e4"
-      url "https://github.com/bronto-community/bronto-cli/releases/download/v#{version}/bronto_#{version}_darwin_amd64.tar.gz"
-    end
     on_arm do
       sha256 "d4fa97a698564e6be110c09c0d5165694d09a8db904ac75277fcd717445795d0"
       url "https://github.com/bronto-community/bronto-cli/releases/download/v#{version}/bronto_#{version}_darwin_arm64.tar.gz"
     end
-  end
-
-  on_linux do
     on_intel do
-      sha256 "5df79834cc5cfb1aae36737df4aebfa8a1df4b4d667c94ee7f304e64cce4cd85"
-      url "https://github.com/bronto-community/bronto-cli/releases/download/v#{version}/bronto_#{version}_linux_amd64.tar.gz"
+      sha256 "ec30e8ca944630e67e0edd3b4b660f3fd8dea074348fe200d733636df5aa25e4"
+      url "https://github.com/bronto-community/bronto-cli/releases/download/v#{version}/bronto_#{version}_darwin_amd64.tar.gz"
     end
+  end
+  on_linux do
     on_arm do
       sha256 "780eddf4bf2dae90e96fded0c8b46a9316f08eec621bcbf69f7ec83e22131707"
       url "https://github.com/bronto-community/bronto-cli/releases/download/v#{version}/bronto_#{version}_linux_arm64.tar.gz"
+    end
+    on_intel do
+      sha256 "5df79834cc5cfb1aae36737df4aebfa8a1df4b4d667c94ee7f304e64cce4cd85"
+      url "https://github.com/bronto-community/bronto-cli/releases/download/v#{version}/bronto_#{version}_linux_amd64.tar.gz"
     end
   end
 
@@ -34,13 +33,17 @@ cask "bronto" do
 
   binary "bronto"
   bash_completion "completions/bronto.bash"
-  fish_completion "completions/bronto.fish"
   zsh_completion "completions/bronto.zsh"
+  fish_completion "completions/bronto.fish"
 
-  postflight do
-    system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", staged_path] if OS.mac?
+  postflight_steps do
+    on_macos do
+      run "/usr/bin/xattr",
+          args:         ["-dr", "com.apple.quarantine", "."],
+          chdir:        ".",
+          must_succeed: false
+    end
   end
 
-  # No zap stanza required
-
+  zap :not_required
 end
